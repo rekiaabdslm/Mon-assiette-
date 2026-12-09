@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon Assiette">
+<meta name="theme-color" content="#1f6b40">
+<title>Mon Assiette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7faf5,#0f1a14);--card:light-dark(#fff,#16261d);--ink:light-dark(#14281c,#e8f2ea);--mute:light-dark(#5b6f61,#9db3a3);--g:light-dark(#1f6b40,#4fbf7d);--gs:light-dark(#d8ecdf,#1f3a2a);--m:#f2a227;--ms:light-dark(#fdeccd,#3a2c12);--t:light-dark(#c8452d,#ff8a70);--line:light-dark(#e3ebe4,#24382b);--n:light-dark(#2d2a5a,#b9b4f0);--ns:light-dark(#e7e5fb,#24223f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-top:14px;box-shadow:0 1px 0 var(--line),0 8px 24px -18px rgba(0,0,0,.35)}
+button,select,textarea{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--m);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:32px;color:var(--g)}
+.date{color:var(--mute);font-weight:700;font-size:14px;margin-top:4px}
+.ring{width:64px;height:64px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 16px Fredoka,sans-serif}
+.quote{background:var(--g);color:#fff}
+.quote .lab{font-size:13px;font-weight:800;opacity:.85}
+.quote p{font:600 21px/1.3 Fredoka,sans-serif;margin:8px 0 0}
+.quote .src{font:400 13px Nunito,sans-serif;opacity:.85;display:block;margin-top:6px}
+.qbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.qbtns button{border:0;background:rgba(255,255,255,.18);color:#fff;font-weight:800;padding:10px 14px;border-radius:14px;min-height:44px;flex:1 1 150px}
+.why textarea{width:100%;margin-top:10px;min-height:84px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;resize:vertical;cursor:text}
+.why .ok{font-size:13px;color:var(--mute);min-height:18px;margin-top:4px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.modes button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;min-height:56px;font-weight:800;font-size:15px;padding:4px}
+.modes button small{display:block;font-size:11px;color:var(--mute);font-weight:700}
+.modes button[aria-pressed=true]{border-color:var(--n);background:var(--ns);color:var(--n)}
+.startrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-weight:700;font-size:15px}
+.startrow select{font-size:16px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.fast{margin-top:14px;padding:14px;border-radius:16px;background:var(--ns);color:var(--n)}
+.fast b{font:700 22px Fredoka,sans-serif;display:block}
+.bar{height:12px;border-radius:8px;background:light-dark(#fff,#15142a);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--n);border-radius:8px;transition:width .6s}
+.fast p{margin:8px 0 0;font-size:14px}
+.warn{margin-top:10px;font-size:14px;color:var(--t);font-weight:700}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--gs);padding:5px;border-radius:16px}
+.tabs button{border:0;background:none;color:var(--ink);padding:10px 4px;border-radius:12px;font-weight:800;font-size:14px;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--g);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.plate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;margin-top:16px}
+.plate svg{width:100%;max-width:230px;justify-self:center}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.legend li{display:grid;grid-template-columns:14px 1fr;gap:8px;align-items:start;font-size:14px}
+.legend i{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.legend b{display:block;font-size:15px}
+.rules{margin:16px 0 0;padding:12px 14px;background:var(--ms);border-radius:14px;font-size:15px}
+.rules ul{margin:6px 0 0;padding-left:20px}
+@media(max-width:420px){.plate{grid-template-columns:1fr}.plate svg{max-width:210px}.modes{grid-template-columns:repeat(2,1fr)}}
+.meal{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.meal:first-child{border:0;margin-top:8px;padding-top:0}
+.mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mh h3{font-size:18px}.mh span{color:var(--mute);font-size:14px;font-weight:700;white-space:nowrap}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;cursor:pointer;font-size:15px}
+.chk input{appearance:none;-webkit-appearance:none;width:26px;height:26px;flex:none;border:2.5px solid var(--g);border-radius:8px;display:grid;place-items:center;margin:0;transition:background .15s}
+.chk input:checked{background:var(--g)}
+.chk input:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.chk input:checked+span{color:var(--mute);text-decoration:line-through}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.day{border:0;border-radius:14px;padding:8px 0;min-height:64px;background:var(--gs);color:var(--ink);display:grid;gap:2px;place-items:center;font-weight:800;font-size:13px}
+.day svg{width:22px;height:22px}
+.day.on{background:var(--m);color:#2b1a00}
+.day.now{outline:2.5px solid var(--g);outline-offset:1px}
+.day:disabled{opacity:.45;cursor:default}
+.count{font:700 40px Fredoka,sans-serif;color:var(--g);line-height:1}
+.count small{font-size:18px;color:var(--mute)}
+.msg{margin:6px 0 0;font-weight:700}
+.wform{display:flex;gap:8px;margin-top:12px}
+.wform input{flex:1;font:inherit;font-size:16px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px}
+.wform button{border:0;background:var(--g);color:#fff;font-weight:800;padding:0 18px;border-radius:14px;min-height:48px}
+.fig{position:relative;height:180px;margin-top:14px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+.stats div{font-size:13px;color:var(--mute);font-weight:700}
+.stats b{display:block;font:700 24px Fredoka,sans-serif;color:var(--ink);white-space:nowrap}
+.hist{list-style:none;margin:12px 0 0;padding:0;font-size:14px}
+.hist li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.hist button{border:0;background:none;color:var(--t);font-weight:800;min-height:36px}
+.empty{color:var(--mute);font-size:15px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div><h1>Mon Assiette</h1><div class="date" id="today"></div></div>
+  <div class="ring" aria-label="Progression du jour"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--gs)" stroke-width="4"/><circle id="ringArc" cx="18" cy="18" r="15.5" fill="none" stroke="var(--g)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100" pathLength="100" style="transition:stroke-dasharray .5s"/></svg><b id="ringTxt">0%</b></div>
+</header>
+
+<section class="card quote" aria-live="polite">
+  <div class="lab" id="qLab">Ma phrase du jour</div>
+  <p id="qTxt"></p>
+  <div class="qbtns">
+    <button id="bCrave" type="button">J'ai envie de grignoter</button>
+    <button id="bLazy" type="button">J'ai pas envie de marcher</button>
+    <button id="bDown" type="button">Ça sert à rien…</button>
+  </div>
+</section>
+
+<section class="card why">
+  <h2 style="font-size:20px">Pourquoi je fais ça</h2>
+  <textarea id="why" placeholder="Écris tes vraies raisons : me sentir bien dans mes vêtements, avoir de l'énergie pour mes enfants, être fière de moi…"></textarea>
+  <div class="ok" id="whyOk"></div>
+</section>
+
+<section class="card">
+  <h2 style="font-size:22px">Mon jeûne</h2>
+  <div class="modes" id="modes"></div>
+  <div class="startrow" id="startRow"><label for="start">Je commence à manger à</label><select id="start"></select></div>
+  <div class="fast" id="fast"></div>
+  <div class="warn" id="warn"></div>
+</section>
+
+<section class="card">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <h2 id="plateT" style="font-size:22px;margin-top:16px"></h2>
+  <div class="plate"><svg id="plateSvg" viewBox="0 0 200 200" role="img"></svg><ul class="legend" id="legend"></ul></div>
+  <div class="rules"><strong>À chaque repas</strong><ul>
+    <li>Petite assiette, servie une seule fois</li>
+    <li>Les légumes en premier, puis les protéines</li>
+    <li>Manger lentement, sans écran</li>
+    <li>De l'eau, pas de boisson sucrée</li></ul></div>
+</section>
+
+<section class="card">
+  <h2 style="font-size:22px">Ma liste du jour</h2>
+  <div id="meals"></div>
+</section>
+
+<section class="card">
+  <div class="mh"><h2 style="font-size:22px">Mes marches</h2><span>objectif 4 par semaine</span></div>
+  <div style="margin-top:10px" class="count" id="walkCount">0<small> / 4</small></div>
+  <p class="msg" id="walkMsg"></p>
+  <div class="week" id="week"></div>
+</section>
+
+<section class="card">
+  <h2 style="font-size:22px">Mon évolution</h2>
+  <p style="margin:4px 0 0;color:var(--mute);font-size:14px">Pèse-toi une fois par semaine, le même jour, au réveil.</p>
+  <form class="wform" id="wform"><input id="wIn" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="Mon poids en kg" aria-label="Poids en kg"><button type="submit">Noter</button></form>
+  <div class="stats" id="stats"></div>
+  <div class="fig" id="fig" hidden><svg id="chart"></svg></div>
+  <ul class="hist" id="hist"></ul>
+</section>
+
+<p style="text-align:center;color:var(--mute);font-size:13px;margin-top:22px">Tes données sont enregistrées sur ce téléphone, dans ce navigateur.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const now=new Date(),TK=key(now);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('today').textContent=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+
+/* ---------- phrases ---------- */
+const DAILY=[
+ "Le chocolat dure 2 minutes dans ta bouche. La fierté d'avoir tenu dure toute la journée.",
+ "Tu n'as pas besoin d'être parfaite. Tu as juste besoin de ne pas abandonner.",
+ "Chaque assiette bien composée est un vote pour la femme que tu veux devenir.",
+ "Ton corps porte ta famille chaque jour. Prends soin de lui comme tu prends soin d'eux.",
+ "La motivation va et vient. L'habitude, elle, reste. Coche ta case, même sans envie.",
+ "Tu ne regretteras jamais une marche. Tu regretteras souvent un grignotage.",
+ "Les résultats ne se voient pas en un jour, mais ils se construisent chaque jour.",
+ "Un écart n'efface pas tes efforts. Reprends au repas suivant, sans culpabiliser.",
+ "Ce n'est pas la faim, c'est l'ennui. Bois un verre d'eau et attends 10 minutes.",
+ "Rappelle-toi pourquoi tu as commencé. Relis tes raisons juste en dessous.",
+ "Manger lentement, c'est manger moins sans rien te refuser.",
+ "Tu as déjà tenu des choses plus difficiles que ça. Tu es capable.",
+ "Le plaisir de manger trop passe vite. Le poids sur ta conscience, lui, reste.",
+ "Chaque kilo perdu, c'est plus d'énergie pour tes enfants et pour tes projets.",
+ "Ne compte pas les jours parfaits. Compte les jours où tu n'as pas abandonné.",
+ "Ton futur toi te remerciera pour le choix que tu fais maintenant.",
+ "Tu ne fais pas un régime. Tu changes tes habitudes, une assiette à la fois.",
+ "La discipline, c'est choisir ce que tu veux le plus plutôt que ce que tu veux maintenant.",
+ "Une petite marche aujourd'hui vaut mieux qu'une grande résolution demain.",
+ "Tu mérites de te sentir bien dans ton corps et dans tes vêtements.",
+ "Le jeûne apprend la patience : chaque heure tenue te rend plus forte.",
+ "Sois fière de chaque case cochée. Elles s'additionnent.",
+ "Ce que tu fais chaque jour compte plus que ce que tu fais de temps en temps."
+];
+const HADITH={t:"« Le fils d'Adam ne remplit pas de récipient pire que son ventre. Quelques bouchées suffisent pour tenir son dos droit ; s'il doit en prendre plus, alors un tiers pour la nourriture, un tiers pour la boisson et un tiers pour la respiration. »",s:"Hadith rapporté par At-Tirmidhi (n° 2380), jugé authentique"};
+const CRAVE=[
+ "Je sais que tu as envie de chocolat, mais c'est un plaisir éphémère et ça gâche tes efforts. Tiens bon 10 minutes : l'envie va passer.",
+ "Cette envie va passer, que tu manges ou non. La différence, c'est comment tu te sentiras après.",
+ "Bois un grand verre d'eau, puis occupe tes mains. Une envie dure rarement plus de 10 minutes.",
+ "Pose-toi la question : est-ce que j'ai faim, ou est-ce que je m'ennuie, je suis fatiguée, je suis stressée ?",
+ "Si tu as vraiment faim, prends un fruit ou quelques arachides. Pas tout le paquet.",
+ "Ce sucre te fera plaisir 2 minutes. Ta courbe de poids, elle, tu la regarderas toute la semaine.",
+ "Tu ne te prives pas : tu gardes ton repas plaisir pour plus tard. Ça vaut la peine d'attendre."
+];
+const LAZY=[
+ "Même 10 minutes, ça compte. Mets tes chaussures, le plus dur est fait.",
+ "Tu n'as pas besoin d'aimer le sport. Tu as juste besoin de marcher.",
+ "Après une marche, on se sent toujours mieux qu'avant. Toujours.",
+ "Marche en appelant ta mère ou une amie : le temps passera tout seul.",
+ "La marche aide à digérer, à dormir et à calmer les envies de grignoter.",
+ "Ton objectif, c'est 4 marches par semaine, pas 7. Tu peux le faire."
+];
+const DOWN=[
+ "Si, ça sert. Le poids peut stagner quelques jours, mais ton corps change quand même.",
+ "Les résultats arrivent après la régularité, jamais avant. Continue encore un peu.",
+ "Regarde d'où tu es partie dans « Mon évolution ». Tu as déjà avancé.",
+ "Les jours où tu as envie d'abandonner, ce sont ceux qui comptent le plus.",
+ "Bouger, ce n'est pas seulement pour maigrir : c'est pour ton cœur, ton moral et ton énergie.",
+ "Un mauvais jour n'est pas une mauvaise semaine. Fais juste le prochain bon choix."
+];
+const doy=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(now.getFullYear(),0,0))/864e5);
+function showDaily(){
+ if(doy%8===0){$('qLab').textContent='Ma phrase du jour';$('qTxt').innerHTML=esc(HADITH.t)+'<span class="src">'+esc(HADITH.s)+'</span>';return}
+ $('qLab').textContent='Ma phrase du jour';$('qTxt').textContent=DAILY[doy%DAILY.length];
+}
+let last='';
+function pick(list,lab){let t;do{t=list[Math.floor(Math.random()*list.length)]}while(t===last&&list.length>1);last=t;$('qLab').textContent=lab;$('qTxt').textContent=t}
+$('bCrave').addEventListener('click',()=>pick(CRAVE,'Envie de grignoter ?'));
+$('bLazy').addEventListener('click',()=>pick(LAZY,'Pas envie de marcher ?'));
+$('bDown').addEventListener('click',()=>pick(DOWN,'Tu doutes ?'));
+showDaily();
+
+/* ---------- storage ---------- */
+let days={},weights={},cfg={mode:'16/8',start:12},why='';
+try{const l=JSON.parse(localStorage.getItem('assiette')||'{}');days=l.days||{};weights=l.weights||{};if(l.cfg)cfg=l.cfg;why=l.why||''}catch(e){}
+const local=()=>{try{localStorage.setItem('assiette',JSON.stringify({days,weights,cfg,why}))}catch(e){}};
+$('why').value=why;
+let wt;$('why').addEventListener('input',()=>{why=$('why').value;clearTimeout(wt);wt=setTimeout(()=>{local();$('whyOk').textContent='Enregistré'},600)});
+
+/* ---------- modes & meals ---------- */
+const MODES={
+ 'classique':{lab:'3 repas',sub:'sans jeûne',win:0},
+ '16/8':{lab:'16/8',sub:'8 h pour manger',win:8},
+ '18/6':{lab:'18/6',sub:'6 h pour manger',win:6},
+ '23/1':{lab:'23/1',sub:'1 h, 1 repas',win:1}};
+const PLATES={
+ pd:{n:'Petit-déjeuner',parts:[['Protéines',.5,'var(--t)','Œuf, haricots, lait caillé nature'],['Féculent',.25,'var(--m)','Pain ou bouillie de mil, petite part'],['Fruit',.25,'var(--g)','Un fruit si tu as faim']],extra:'Thé ou café peu sucré.'},
+ dej:{n:'Déjeuner',parts:[['Légumes',.5,'var(--g)','Gombo, chou, carotte, feuilles, salade'],['Protéines',.25,'var(--t)','Poisson, poulet sans peau, œufs, niébé'],['Féculents',.25,'var(--m)','Riz, pâte, couscous : petite part']],extra:'Le repas principal de la journée.'},
+ brk:{n:'1er repas',parts:[['Légumes',.5,'var(--g)','Gombo, chou, carotte, feuilles, salade'],['Protéines',.25,'var(--t)','Poisson, poulet sans peau, œufs, niébé'],['Féculents',.25,'var(--m)','Riz, pâte, couscous : petite part']],extra:'Romps le jeûne doucement : un verre d\'eau, puis les légumes.'},
+ din:{n:'Dîner',parts:[['Légumes',.5,'var(--g)','Soupe, sauce légumes, salade'],['Protéines',.5,'var(--t)','Poisson, poulet, œufs, niébé']],extra:'Pas de féculent le soir.'},
+ one:{n:'Mon repas',parts:[['Légumes',.5,'var(--g)','Beaucoup de légumes variés'],['Protéines',.25,'var(--t)','Poisson, poulet, œufs, niébé : une vraie portion'],['Féculents',.25,'var(--m)','Riz, pâte, couscous, igname']],extra:'Un repas complet et nourrissant, plus un fruit. Mange lentement.'}};
+const hh=h=>(h%24)+' h';
+function meals(){
+ const m=MODES[cfg.mode],s=cfg.start;
+ if(!m.win)return[['pd','8 h'],['dej','13 h'],['din','19 h']];
+ if(m.win===1)return[['one',hh(s)]];
+ return[['brk',hh(s)],['din',hh(s+m.win-1)]];
+}
+const TODO=['Assiette bien composée','Un seul service, mangé lentement','Pas de grignotage avant ce repas'];
+const dayOf=k=>{const d=days[k]||{};const o=JSON.parse(JSON.stringify(d));['pd','dej','brk','din','one'].forEach(x=>{if(!o[x])o[x]=[0,0,0]});o.walk=o.walk||0;o.fast=o.fast||0;return o};
+
+function drawModes(){
+ $('modes').innerHTML=Object.keys(MODES).map(k=>`<button type="button" data-m="${k}" aria-pressed="${cfg.mode===k}">${MODES[k].lab}<small>${MODES[k].sub}</small></button>`).join('');
+ const m=MODES[cfg.mode];
+ $('startRow').hidden=!m.win;
+ let o='';for(let h=8;h<=21;h++){if(h+m.win>24)break;o+=`<option value="${h}" ${h===cfg.start?'selected':''}>${h} h</option>`}
+ $('start').innerHTML=o;
+ $('warn').textContent=cfg.mode==='23/1'?"Le 23/1 est très strict : commence plutôt par le 16/8 quelques semaines. Évite le jeûne si tu es enceinte, si tu allaites ou si tu as un souci de santé, et demande l'avis de ton médecin.":cfg.mode!=='classique'?"Pendant le jeûne : eau, thé ou café sans sucre. Évite le jeûne si tu es enceinte ou si tu allaites.":'';
+ drawFast();
+}
+function fmt(min){const h=Math.floor(min/60),m=min%60;return h?`${h} h ${pad(m)}`:`${m} min`}
+function drawFast(){
+ const m=MODES[cfg.mode];
+ if(!m.win){$('fast').innerHTML='<b>Pas de jeûne</b><p>Trois repas par jour, à heures fixes.</p>';return}
+ const t=new Date(),nowMin=t.getHours()*60+t.getMinutes(),s=cfg.start*60,e=(cfg.start+m.win)*60;
+ if(nowMin>=s&&nowMin<e){
+  const pct=Math.round((nowMin-s)/(e-s)*100);
+  $('fast').innerHTML=`<b>Je peux manger</b><div class="bar"><i style="width:${pct}%"></i></div><p>Ma fenêtre se ferme à ${hh(cfg.start+m.win)}, dans ${fmt(e-nowMin)}.</p>`;
+ }else{
+  const fastLen=(24-m.win)*60,since=nowMin>=e?nowMin-e:nowMin+1440-e,left=fastLen-since,pct=Math.round(since/fastLen*100);
+  $('fast').innerHTML=`<b>Jeûne en cours : ${fmt(since)}</b><div class="bar"><i style="width:${pct}%"></i></div><p>Je pourrai manger à ${hh(cfg.start)}, dans ${fmt(left)}. Eau, thé ou café sans sucre.</p>`;
+ }
+}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.mode=b.dataset.m;const w=MODES[cfg.mode].win;if(w){cfg.start=cfg.mode==='23/1'?18:cfg.mode==='18/6'?13:12}cur=0;local();renderAll()});
+$('start').addEventListener('change',()=>{cfg.start=+$('start').value;local();renderAll()});
+setInterval(drawFast,60000);
+
+/* ---------- plate ---------- */
+let cur=0;
+function autoCur(){const ms=meals(),h=now.getHours();let i=0;ms.forEach((x,j)=>{if(h>=parseInt(x[1])-2)i=j});return i}
+cur=autoCur();
+function arc(a0,a1,r){const p=a=>[100+r*Math.cos(a),100+r*Math.sin(a)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return`M100 100L${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z`}
+function drawPlate(){
+ const ms=meals();if(cur>=ms.length)cur=0;const m=PLATES[ms[cur][0]];
+ $('tabs').innerHTML=ms.map((x,i)=>`<button role="tab" aria-selected="${i===cur}" data-i="${i}">${PLATES[x[0]].n}</button>`).join('');
+ $('plateT').textContent='Mon assiette : '+m.n.toLowerCase();
+ let a=-Math.PI/2,s='<circle cx="100" cy="104" r="96" fill="rgba(0,0,0,.12)"/><circle cx="100" cy="100" r="96" fill="var(--card)" stroke="var(--line)" stroke-width="3"/>';
+ m.parts.forEach(p=>{const b=a+p[1]*Math.PI*2;s+=`<path d="${arc(a,b,78)}" fill="${p[2]}" stroke="var(--card)" stroke-width="4"/>`;const mid=(a+b)/2;s+=`<text x="${100+44*Math.cos(mid)}" y="${100+44*Math.sin(mid)+5}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="${p[1]>=.5?18:15}" fill="#fff">${p[1]===.5?'½':'¼'}</text>`;a=b});
+ $('plateSvg').innerHTML=s;
+ $('legend').innerHTML=m.parts.map(p=>`<li><i style="background:${p[2]}"></i><span><b>${p[1]===.5?'½':'¼'} ${p[0]}</b>${p[3]}</span></li>`).join('')+`<li><i style="background:transparent"></i><span style="font-weight:700">${m.extra}</span></li>`;
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;drawPlate()}});
+
+/* ---------- checklist ---------- */
+function drawMeals(){
+ const d=dayOf(TK),ms=meals(),fasting=!!MODES[cfg.mode].win;
+ let h=fasting?`<div class="meal"><div class="mh"><h3>Jeûne</h3><span>${cfg.mode}</span></div><label class="chk"><input type="checkbox" data-m="fast" ${d.fast?'checked':''}><span>J'ai respecté mon jeûne</span></label></div>`:'';
+ h+=ms.map(([k,t])=>`<div class="meal"><div class="mh"><h3>${PLATES[k].n}</h3><span>${t}</span></div>${TODO.map((x,i)=>`<label class="chk"><input type="checkbox" data-m="${k}" data-i="${i}" ${d[k][i]?'checked':''}><span>${x}</span></label>`).join('')}</div>`).join('');
+ h+=`<div class="meal"><div class="mh"><h3>Marche</h3><span>aujourd'hui</span></div><label class="chk"><input type="checkbox" data-m="walk" ${d.walk?'checked':''}><span>J'ai marché aujourd'hui</span></label></div>`;
+ $('meals').innerHTML=h;ring();
+}
+function ring(){const d=dayOf(TK),ms=meals(),fasting=!!MODES[cfg.mode].win;let n=0,tot=ms.length*3+1+(fasting?1:0);ms.forEach(([k])=>d[k].forEach(v=>n+=v?1:0));n+=d.walk?1:0;if(fasting)n+=d.fast?1:0;const p=Math.round(n/tot*100);$('ringArc').setAttribute('stroke-dasharray',p+' 100');$('ringTxt').textContent=p+'%'}
+$('meals').addEventListener('change',e=>{const c=e.target;if(!c.dataset.m)return;const d=dayOf(TK);if(c.dataset.m==='walk'||c.dataset.m==='fast')d[c.dataset.m]=c.checked?1:0;else d[c.dataset.m][+c.dataset.i]=c.checked?1:0;saveDay(TK,d)});
+
+/* ---------- walks ---------- */
+const DN=['L','M','M','J','V','S','D'];
+function monday(){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function drawWeek(){
+ const m=monday();let n=0,h='';
+ for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=key(d),on=dayOf(k).walk,fut=k>TK;if(on)n++;
+  h+=`<button class="day${on?' on':''}${k===TK?' now':''}" data-k="${k}" ${fut?'disabled':''} aria-pressed="${!!on}">${DN[i]}<svg viewBox="0 0 24 24"><path d="M13 4a2 2 0 1 1 0 .01M10 21l2-7 3 3v5M9 12l1-4 4 1 3 3M7 9l3-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="${on?1:.4}"/></svg></button>`}
+ $('week').innerHTML=h;
+ $('walkCount').innerHTML=n+'<small> / 4</small>';
+ $('walkMsg').textContent=n>=4?'Objectif atteint cette semaine, bravo !':n===0?'Touche un jour quand tu as marché.':'Encore '+(4-n)+' marche'+(4-n>1?'s':'')+' cette semaine.';
+}
+$('week').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b||b.disabled)return;const d=dayOf(b.dataset.k);d.walk=d.walk?0:1;saveDay(b.dataset.k,d)});
+
+/* ---------- weight ---------- */
+function drawWeight(){
+ const ks=Object.keys(weights).sort(),v=ks.map(k=>weights[k]);
+ $('hist').innerHTML=ks.slice().reverse().map(k=>`<li><span>${new Date(k+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}</span><span style="display:flex;gap:10px;align-items:center"><b style="white-space:nowrap">${esc(weights[k])} kg</b><button data-del="${k}" aria-label="Supprimer">✕</button></span></li>`).join('');
+ if(!ks.length){$('stats').innerHTML='<p class="empty">Note ton poids de départ pour voir ta courbe.</p>';$('fig').hidden=true;return}
+ const diff=+(v[v.length-1]-v[0]).toFixed(1);
+ $('stats').innerHTML=`<div>Départ<b>${esc(v[0])} kg</b></div><div>Aujourd'hui<b>${esc(v[v.length-1])} kg</b></div><div>Évolution<b style="color:${diff<=0?'var(--g)':'var(--t)'}">${diff>0?'+':''}${diff} kg</b></div>`;
+ $('fig').hidden=ks.length<2;if(ks.length>=2)drawChart();
+}
+const s=$('chart');
+function drawChart(){
+ const ks=Object.keys(weights).sort();if(ks.length<2)return;const v=ks.map(k=>+weights[k]);
+ const W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=36,R=12,T=12,B=24;
+ const lo=Math.floor(Math.min(...v)-1),hi=Math.ceil(Math.max(...v)+1);
+ const x=i=>L+i*(W-L-R)/(v.length-1),y=w=>T+(hi-w)*(H-T-B)/(hi-lo);
+ let g='';[lo,(lo+hi)/2,hi].forEach(t=>{g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(t)}</text>`});
+ g+=`<polyline points="${v.map((w,i)=>x(i).toFixed(1)+','+y(w).toFixed(1)).join(' ')}" fill="none" stroke="var(--g)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+ v.forEach((w,i)=>g+=`<circle cx="${x(i)}" cy="${y(w)}" r="4.5" fill="var(--card)" stroke="var(--g)" stroke-width="2.5"/>`);
+ const lab=k=>new Date(k+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+ g+=`<text x="${L}" y="${H-6}" font-size="11" fill="var(--mute)">${lab(ks[0])}</text><text x="${W-R}" y="${H-6}" text-anchor="end" font-size="11" fill="var(--mute)">${lab(ks[ks.length-1])}</text>`;
+ s.innerHTML=g;
+}
+const ro=new ResizeObserver(drawChart);ro.observe(s);
+$('wform').addEventListener('submit',e=>{e.preventDefault();const n=parseFloat(String($('wIn').value).replace(',','.'));if(!(n>=30&&n<=250))return;saveWeight(TK,Math.round(n*10)/10);$('wIn').value=''});
+$('hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b)saveWeight(b.dataset.del,null)});
+
+function saveDay(k,d){days[k]=d;local();drawMeals();drawWeek()}
+function saveWeight(k,w){if(w==null)delete weights[k];else weights[k]=w;local();drawWeight()}
+function renderAll(){drawModes();drawPlate();drawMeals();drawWeek();drawWeight()}
+renderAll();
+}
+</script>
+</body>
+</html>
